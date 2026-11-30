@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 列挙ツールの検証用: 本物の ink ランタイムでストーリーをランダムに実行し、出力された行と選択肢を書き出す -->
+  <!-- ゲームのフォルダの指定方法は HighlandSongJP.csproj と同じ（-p:GameDir / 環境変数 HIGHLAND_SONG_DIR / Steam の既定の場所） -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GameDir Condition="'$(GameDir)' == ''">$(HIGHLAND_SONG_DIR)</GameDir>
+    <_SteamPath Condition="'$(OS)' == 'Windows_NT'">$([MSBuild]::GetRegistryValue('HKEY_CURRENT_USER\Software\Valve\Steam', 'SteamPath'))</_SteamPath>
+    <GameDir Condition="'$(GameDir)' == '' and '$(_SteamPath)' != ''">$(_SteamPath)\steamapps\common\A Highland Song</GameDir>
+    <GameDir>$(GameDir.TrimEnd('\').TrimEnd('/'))</GameDir>
+  </PropertyGroup>
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameDir)\A Highland Song_Data\Managed\Ink-Libraries.dll')"
+           Text="ゲームのフォルダが見つかりません（GameDir=&quot;$(GameDir)&quot;）。-p:GameDir=&quot;ゲームのフォルダ&quot; または環境変数 HIGHLAND_SONG_DIR で指定してください。" />
+  </Target>
+  <ItemGroup>
+    <Reference Include="Ink-Libraries"><HintPath>$(GameDir)\A Highland Song_Data\Managed\Ink-Libraries.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

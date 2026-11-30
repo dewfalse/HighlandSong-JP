@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <AssemblyName>HighlandSongJP</AssemblyName>
+    <RootNamespace>HighlandSongJP</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- ビルドした PC のフォルダ名を DLL に残さない -->
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=HighlandSong-JP</PathMap>
+    <!-- ゲーム同梱の netstandard 2.1 を使う（SDK の 2.0 ファサードと競合させない） -->
+    <ImplicitlyExpandNETStandardFacades>false</ImplicitlyExpandNETStandardFacades>
+  </PropertyGroup>
+
+  <!--
+    ゲームのインストール先（ゲームの DLL を参照するために必要）。PC ごとに違うので、ここには書かない。
+      1. ビルド時の指定:      dotnet build -p:GameDir="（ゲームのフォルダ）"
+      2. 環境変数:            HIGHLAND_SONG_DIR
+      3. Steam の既定の場所:  レジストリの SteamPath\steamapps\common\A Highland Song
+    scripts\deploy.ps1 と scripts\make_release.ps1 は、Steam のライブラリ設定（追加したライブラリも含む）から
+    自動で探して 1 で渡す。
+    BepInEx の DLL は、BepInExCoreDir を指定しなければゲームフォルダの BepInEx\core を使う。
+  -->
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">$(HIGHLAND_SONG_DIR)</GameDir>
+    <_SteamPath Condition="'$(OS)' == 'Windows_NT'">$([MSBuild]::GetRegistryValue('HKEY_CURRENT_USER\Software\Valve\Steam', 'SteamPath'))</_SteamPath>
+    <GameDir Condition="'$(GameDir)' == '' and '$(_SteamPath)' != ''">$(_SteamPath)\steamapps\common\A Highland Song</GameDir>
+    <GameDir>$(GameDir.TrimEnd('\').TrimEnd('/'))</GameDir>
+    <ManagedDir>$(GameDir)\A Highland Song_Data\Managed</ManagedDir>
+    <BepInExCoreDir Condition="'$(BepInExCoreDir)' == ''">$(GameDir)\BepInEx\core</BepInExCoreDir>
+  </PropertyGroup>
+
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ManagedDir)\Assembly-CSharp.dll')"
+           Text="ゲームのフォルダが見つかりません（GameDir=&quot;$(GameDir)&quot;）。scripts\deploy.ps1 を使うか、-p:GameDir=&quot;ゲームのフォルダ&quot; または環境変数 HIGHLAND_SONG_DIR で指定してください。" />
+    <Error Condition="!Exists('$(BepInExCoreDir)\BepInEx.dll')"
+           Text="BepInEx の DLL が見つかりません（BepInExCoreDir=&quot;$(BepInExCoreDir)&quot;）。ゲームに BepInEx 5 を入れるか、-p:BepInExCoreDir=&quot;BepInEx\core のフォルダ&quot; で指定してください。" />
+  </Target>
+
+  <ItemGroup>
+    <Compile Remove="tests\**;tools\**;scripts\**;dist\**;translations\**" />
+    <None Remove="tests\**;tools\**;scripts\**;dist\**;translations\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx"><HintPath>$(BepInExCoreDir)\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(BepInExCoreDir)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(ManagedDir)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Ink-Libraries"><HintPath>$(ManagedDir)\Ink-Libraries.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(ManagedDir)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(ManagedDir)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(ManagedDir)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextCoreFontEngineModule"><HintPath>$(ManagedDir)\UnityEngine.TextCoreFontEngineModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(ManagedDir)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(ManagedDir)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(ManagedDir)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ScreenCaptureModule"><HintPath>$(ManagedDir)\UnityEngine.ScreenCaptureModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="netstandard"><HintPath>$(ManagedDir)\netstandard.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    翻訳ファイルを配布用に変換するツール（英語のキー → ハッシュ値）と、その逆（ゲームから作った英語の一覧に訳を戻す）。
+    プラグインと同じ TranslationDb.cs（正規化とハッシュ）を使うので、変換結果はプラグインの照合と必ず一致する。
+    使い方は Program.cs の先頭と docs/DEVELOPMENT.md を参照。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\Text\TranslationDb.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,30 @@
+# ビルド出力
+bin/
+obj/
+.vs/
+*.user
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 配布物と、配布物に入れる公式の zip（scripts/make_release.ps1 が取得・展開する）
+release/
+.deps/
+*.zip
+
+# 翻訳ファイル（ゲームの英語の原文を含むため公開しない。
+# 配布用 zip には、原文をハッシュ値に置き換えた形式で入れる。docs/DEVELOPMENT.md を参照）
+translations/*
+!translations/README.md
+xunity/*
+!xunity/README.md
+
+# ゲームから取り出したデータ・作業用の出力（英語の原文を含む）
+*.tsv
+core.json
+*.ink.json
+untranslated*.txt
+local/
+work/
