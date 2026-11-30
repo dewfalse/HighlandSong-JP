@@ -13,7 +13,7 @@ namespace HighlandSongJP
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "jp.highlandsong.localization";
-        public const string Version = "0.1.0";
+        public const string Version = "0.1.1";
 
         internal static Plugin Instance;
         internal static ManualLogSource Log;

@@ -244,6 +244,9 @@ static class Program
                 "\"_Tell me something else about these hills..._\"",
                 "... or keep exploring.",
                 "New Item!",
+                // 体力の上限が上がったときの通知（C# に直書きの見出しと本文）
+                "Getting stronger!",
+                "The stronger I get, the further I can run and climb!",
             })
             {
                 bool ok = all.TryTranslate(en, out var tja);

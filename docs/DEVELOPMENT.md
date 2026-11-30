@@ -197,7 +197,7 @@ py -3 -I tools/sample_translation_rate.py sample.tsv missing.tsv
 - `[Font] SpacingOffset` 日本語フォントだけに加える文字間隔（負の値で詰まる）
 - `[Font] ForceJapaneseGlyphs` ゲームの英字フォントから外して日本語フォントで描く文字（既定「…‥」。英字フォントの「…」は下寄りで小さいため）
 - `[Maps] ShowCaptions` 地図・リーフレットの日本語訳の字幕を出すか（既定 true）。`[Maps] ToggleKey` 表示切り替えキー（既定 F8）。`[Maps] CaptionScale` 字幕の文字の大きさ
-- `[Debug] SelfTest` 開発用。true にすると **F9** で字幕・吹き出しに日本語のテスト文を流してスクリーンショット（`selftest_*.png`）、**F11** でゲーム内スクリーンショット（`shot_*.png`）、**F7** で持っている地図の字幕を順に表示（Shift+F7 で終了、Ctrl+F7 で黒帯の中に出す表示に切り替え）。全画面表示中は Windows 側の画面キャプチャが真っ黒になるため、こちらを使う
+- `[Debug] SelfTest` 開発用。true にすると **F9** で字幕・吹き出しに日本語のテスト文を流してスクリーンショット（`selftest_*.png`）、**F11** でゲーム内スクリーンショット（`shot_*.png`）、**F6** で「強くなってきた！」の通知を表示（表示だけで体力は変わらない）、**F7** で持っている地図の字幕を順に表示（Shift+F7 で終了、Ctrl+F7 で黒帯の中に出す表示に切り替え）。全画面表示中は Windows 側の画面キャプチャが真っ黒になるため、こちらを使う
 
 ## 動作確認のメモ
 

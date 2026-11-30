@@ -60,7 +60,7 @@ namespace HighlandSongJP.Patches
         /// 右ページの項目は欄がアイコンの下まで伸びているので、アイコンの手前で止まるよう右の余白も取る。
         /// 項目は使い回されるので、英語の文に使われたときは元の設定に戻す。
         /// </summary>
-        static void FitJapanese(SLayout layout, SLayout icon)
+        internal static void FitJapanese(SLayout layout, SLayout icon, bool anyOverflowMode = false)
         {
             if (layout == null) return;
             var tmp = layout.textMeshPro;
@@ -79,7 +79,7 @@ namespace HighlandSongJP.Patches
                 _fitted.Remove(id);
                 return;
             }
-            if (tmp.overflowMode != TMPro.TextOverflowModes.Ellipsis && tmp.overflowMode != TMPro.TextOverflowModes.Truncate) return;
+            if (!anyOverflowMode && tmp.overflowMode != TMPro.TextOverflowModes.Ellipsis && tmp.overflowMode != TMPro.TextOverflowModes.Truncate) return;
             if (!fitted)
             {
                 st = new FitState { size = tmp.fontSize, wrap = tmp.enableWordWrapping, autoSize = tmp.enableAutoSizing, min = tmp.fontSizeMin, max = tmp.fontSizeMax, margin = tmp.margin };
@@ -114,11 +114,27 @@ namespace HighlandSongJP.Patches
         }
     }
 
-    /// <summary>右上の通知の見出し（New Item! / New Discovery! / New Peak!）。本文は ink 由来で訳済み。</summary>
+    /// <summary>
+    /// 右上の通知の見出し（New Item! / New Discovery! / New Peak! / Getting stronger!）。
+    /// 本文は AnimatedTextView で表示されるときに訳される（ink 由来のものは訳済み）。
+    /// 見出しの欄は英語の長さに合わせた幅なので、日本語のときは折り返さずに 1 行のまま縮小して収める（本文と重ならないように）。
+    /// </summary>
     [HarmonyPatch(typeof(Notification), nameof(Notification.Setup))]
     static class NotificationTitlePatch
     {
         static void Prefix(ref string title) => title = Translator.TranslateLabel(title, "Notification");
+
+        static void Postfix(SLayout ____title)
+        {
+            try
+            {
+                JournalPageTextPatch.FitJapanese(____title, null, anyOverflowMode: true);
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogWarning("通知の見出しの調整に失敗: " + e.Message);
+            }
+        }
     }
 
     /// <summary>

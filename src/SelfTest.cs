@@ -10,6 +10,7 @@ namespace HighlandSongJP
     /// 開発用（設定 [Debug] SelfTest = true のときだけ有効）。
     ///   F9  … 字幕表示に日本語のテスト文を順に流し、それぞれスクリーンショットを保存する
     ///   F11 … ゲーム内のスクリーンショットを保存する（全画面でも撮れる）
+    ///   F6  … 「強くなってきた！」の通知を表示する（体力の上限が上がったときの通知。表示だけで体力は変わらない）
     /// 画像はプラグインフォルダの selftest_*.png / shot_*.png に保存される。
     /// </summary>
     internal class SelfTest : MonoBehaviour
@@ -43,6 +44,16 @@ namespace HighlandSongJP
             if (Input.GetKeyDown(KeyCode.F9) && !_running)
             {
                 StartCoroutine(Run());
+            }
+            if (Input.GetKeyDown(KeyCode.F6))
+            {
+                // 体力の上限が上がったときの通知を表示だけする（体力そのものは変わらない）
+                var n = MonoSingleton<Notifications>.instance;
+                if (n != null)
+                {
+                    n.NotifyStaminaIncrease(0);
+                    Plugin.Log.LogInfo("[SelfTest] 体力の通知を表示");
+                }
             }
         }
 
